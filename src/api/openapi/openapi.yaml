@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+    title: Hinge-But-Better API
+    description: A dating app API
+    version: 1.0.0
+
+servers:
+    - url: http://localhost:8080
+
+paths:
+    /profile:
+        post:
+            summary: Create a new profile
+            tags:
+                - Profiles
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateProfileRequest'
+                        example:
+                            id: "550e8400-e29b-41d4-a716-446655440000"
+                            name: "John Doe"
+                            gender: "male"
+                            sexuality: "hetrosexual"
+                            age: 28
+                            county: "London"
+                            location:
+                                longitude: -0.1278
+                                latitude: 51.5074
+                            starters:
+                                - title: "My ideal first date"
+                                  answer: "Coffee and a walk in the park"
+                            mains:
+                                - title: "I'm looking for"
+                                  answer: "Someone who loves adventures"
+                            sides:
+                                - title: "My hobbies"
+                                  answer: "Hiking, cooking, reading"
+                            guiltyPleasures:
+                                - title: "My guilty pleasure"
+                                  answer: "Reality TV shows"
+            responses:
+                '201':
+                    description: Profile created successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Profile'
+                            example:
+                                id: "550e8400-e29b-41d4-a716-446655440000"
+                                name: "John Doe"
+                                gender: "male"
+                                sexuality: "hetrosexual"
+                                age: 28
+                                createdAt: "2025-12-20T12:00:00Z"
+                '400':
+                    description: Invalid request body
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                message: "Invalid request body"
+                                code: 400
+
+    /profile-picture/{id}:
+        post:
+            summary: Upload profile pictures
+            tags:
+                - Profile Pictures
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: string
+                      format: uuid
+                  description: Profile ID
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            properties:
+                                images:
+                                    type: array
+                                    maxItems: 6
+                                    items:
+                                        type: string
+                                        format: binary
+            responses:
+                '201':
+                    description: Images uploaded successfully
+                '400':
+                    description: Invalid request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                '413':
+                    description: Payload too large (max 50MB)
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                '404':
+                    description: Profile not found
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+
+components:
+    schemas:
+        CreateProfileRequest:
+            type: object
+            required:
+                - id
+                - name
+                - age
+                - location
+                - starters
+                - mains
+                - sides
+                - guiltyPleasures
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+                age:
+                    type: integer
+                region:
+                    type: string
+                    nullable: true
+                location:
+                    $ref: '#/components/schemas/Location'
+                starters:
+                    $ref: '#/components/schemas/Prompts'
+                mains:
+                    $ref: '#/components/schemas/Prompts'
+                sides:
+                    $ref: '#/components/schemas/Prompts'
+                guiltyPleasures:
+                    $ref: '#/components/schemas/Prompts'
+
+        Profile:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+                age:
+                    type: integer
+                createdAt:
+                    type: string
+                    format: date-time
+
+        Location:
+            type: object
+            properties:
+                lat:
+                    type: number
+                    format: double
+                lng:
+                    type: number
+                    format: double
+
+        Prompts:
+            type: array
+            items:
+                $ref: '#/components/schemas/Prompt'
+
+        Prompt:
+            type: object
+            required:
+                - title
+                - answer
+            properties:
+                title:
+                    type: string
+                answer:
+                    type: string
+
+        Error:
+            type: object
+            properties:
+                message:
+                    type: string
+                code:
+                    type: integer

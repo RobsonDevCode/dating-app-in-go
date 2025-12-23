@@ -1,0 +1,11 @@
+postgres:
+    connectionstring: "postgres://postgres:postgres@localhost:5432/user-profile?sslmode=disable"
+
+aws:
+    profile: ""
+    region: ""
+    profileImageBucketName: ""
+    accessKey: ""
+    secretKey: ""
+
+
