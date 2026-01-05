@@ -6,7 +6,7 @@ import (
 	"github.com/RobsonDevCode/hinge-but-better/src/api/errorhandling"
 	httpextensions "github.com/RobsonDevCode/hinge-but-better/src/api/extensions/http"
 	profiledomainmapper "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/mappers/profile"
-	createProfileService "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/services/profile/createprofileservice"
+    createProfileService "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/services/profile/createProfileService"
 	"io"
 	"log/slog"
 	"net/http"

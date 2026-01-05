@@ -8,6 +8,8 @@ import (
 	"github.com/google/uuid"
 	"log/slog"
 	"mime/multipart"
+	"path/filepath"
+	"strings"
 	"sync"
 )
 
@@ -51,7 +53,12 @@ func (s *UploadProfilePictureService) UploadPhotos(id uuid.UUID, photos []*multi
 		wg.Add(1)
 		go func(p *multipart.FileHeader) {
 			defer wg.Done()
-			key := fmt.Sprintf("%s-%s", id, p.Filename)
+			if photo == nil {
+				slog.Info("skipping nil photo")
+				return
+			}
+
+			key := fmt.Sprintf("%s/%s-%s", id, id, strings.TrimSuffix(p.Filename, filepath.Ext(p.Filename)))
 			err = s.imageWriter.Upload(key, p, ctx)
 			result := UploadResult{
 				S3Key:        key,

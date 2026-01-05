@@ -15,6 +15,7 @@ type ProfileModel struct {
 	Age             int
 	Location        locationmodel.LocationModel
 	Region          string
+	ImageUrls       []string
 	Starters        []promptsmodel.Prompt
 	Mains           []promptsmodel.Prompt
 	Sides           []promptsmodel.Prompt

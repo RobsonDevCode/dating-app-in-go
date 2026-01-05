@@ -8,4 +8,5 @@ aws:
     accessKey: ""
     secretKey: ""
 
+apiBaseUrl: "http://localhost:8080"
 

@@ -4,8 +4,7 @@ import (
 	"fmt"
 	"github.com/RobsonDevCode/hinge-but-better/src/api/errorhandling"
 	httpextensions "github.com/RobsonDevCode/hinge-but-better/src/api/extensions/http"
-	uploadprofilepictureservice "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/services/images/upload"
-	"github.com/google/uuid"
+	uploadprofilepictureservice "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/services/images/uploadService"
 	"log/slog"
 	"net/http"
 )
@@ -21,12 +20,12 @@ func NewUploadProfilePictureHandler(u *uploadprofilepictureservice.UploadProfile
 }
 
 func (h *UploadProfilePictureHanlder) UploadMany(w http.ResponseWriter, r *http.Request) {
-	idStr := r.PathValue("id")
-	id, err := uuid.Parse(idStr)
+	id, err := httpextensions.GetIdFromPath(r)
 	if err != nil {
-		errorhandling.BadRequest(w, fmt.Sprintf("unable to parse id: %s", err.Error()))
+		errorhandling.BadRequest(w, err.Error())
 		return
 	}
+
 	maxBytes := int64(50 << 20)
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
 	err = r.ParseMultipartForm(maxBytes)
@@ -48,7 +47,7 @@ func (h *UploadProfilePictureHanlder) UploadMany(w http.ResponseWriter, r *http.
 	ctx := r.Context()
 	slog.Info("uploading photos for id: ", "id", id)
 
-	response, err := h.uploadProfilePictureService.UploadPhotos(id, files, ctx)
+	response, err := h.uploadProfilePictureService.UploadPhotos(*id, files, ctx)
 	if err != nil {
 		slog.Error("error uploading photos", "error", err)
 		return

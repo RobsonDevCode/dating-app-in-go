@@ -2,8 +2,13 @@ package profilereader
 
 import (
     "context"
+    "errors"
+    "fmt"
     "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/connections"
+    profilecontract "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/models/profile"
     "github.com/google/uuid"
+    "github.com/jackc/pgx/v5"
+    "log/slog"
 )
 
 type ProfileReader struct {
@@ -32,4 +37,29 @@ func (r *ProfileReader) Exists(id uuid.UUID, ctx context.Context) (bool, error) 
     }
 
     return false, nil
+}
+
+func (r *ProfileReader) GetById(id uuid.UUID, ctx context.Context) (*profilecontract.Profile, error) {
+    pool := r.connectionFactory.Connect()
+    query := `SELECT id, name, age, gender, sexuality,
+                     ST_X(location) as longitude, ST_Y(location) as latitude,
+                     county, starters, mains, sides, guilty_pleasures,
+                     created_at, updated_at
+                     FROM public.profiles WHERE id = $1`
+
+    row, err := pool.Query(ctx, query, id)
+    if err != nil {
+        return nil, fmt.Errorf("error getting profile by id for user %s error: %v", id, err)
+    }
+
+    result, err := pgx.CollectOneRow(row, pgx.RowToStructByName[profilecontract.Profile])
+    if err != nil {
+        if errors.Is(err, pgx.ErrNoRows) {
+            slog.Error("user not found", "user", id)
+            return nil, nil
+        }
+        return nil, fmt.Errorf("error reading row while getting profile for user %s error: %v", id, err)
+    }
+
+    return &result, nil
 }

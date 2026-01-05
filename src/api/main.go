@@ -2,9 +2,8 @@ package main
 
 import (
 	"github.com/RobsonDevCode/hinge-but-better/src/api/config"
-	profileimagesendpoints "github.com/RobsonDevCode/hinge-but-better/src/api/endpoints/images/profile"
+	"github.com/RobsonDevCode/hinge-but-better/src/api/endpoints"
 	"github.com/RobsonDevCode/hinge-but-better/src/api/endpoints/openapi"
-	profileendpoints "github.com/RobsonDevCode/hinge-but-better/src/api/endpoints/profile"
 	"github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/connections"
 	"github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/connections/awsConnectionFactory"
 	"log/slog"
@@ -36,8 +35,7 @@ func main() {
 		return
 	}
 
-	profileendpoints.AddHandler(mux, profileConnectionFactory)
-	profileimagesendpoints.AddHandler(mux, s3Client, profileConnectionFactory)
+	endpoints.AddEndpoints(mux, s3Client, profileConnectionFactory, c)
 
 	slog.Info("Listing on port :8080")
 

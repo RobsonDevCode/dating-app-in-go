@@ -13,8 +13,9 @@ import (
 const filepath = "config/config.yaml"
 
 type Config struct {
-	Postgres Postgres `yaml:"postgres"`
-	AWS      AWS      `yaml:"aws"`
+	Postgres   Postgres `yaml:"postgres"`
+	AWS        AWS      `yaml:"aws"`
+	ApiBaseUrl string   `yaml:"apiBaseUrl"`
 }
 
 type Postgres struct {
