@@ -2,6 +2,7 @@ package profiledomainmapper
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/RobsonDevCode/hinge-but-better/src/api/contracts/location"
 	"github.com/RobsonDevCode/hinge-but-better/src/api/contracts/profile"
 	locationmodel "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/models/location"
@@ -23,6 +24,21 @@ func MapCreateProfileToDomain(request *profile.CreateProfileRequest) *profilesmo
 		Sides:           MapPromptToDomain(request.Sides),
 		GuiltyPleasures: MapPromptToDomain(request.GuiltyPleasures),
 	}
+}
+
+func MapProfilesToDomain(profiles []profilecontract.Profile) ([]profilesmodels.ProfileModel, error) {
+	var results []profilesmodels.ProfileModel
+	for _, p := range profiles {
+		result, err := MapProfileToDomain(&p)
+		if err != nil {
+			return nil, fmt.Errorf("error mapping profiles to domain, failed to map profile, %v error: %v",
+				p, err)
+		}
+
+		results = append(results, *result)
+	}
+
+	return results, nil
 }
 
 func MapProfileToDomain(p *profilecontract.Profile) (*profilesmodels.ProfileModel, error) {
@@ -57,6 +73,7 @@ func MapProfileToDomain(p *profilecontract.Profile) (*profilesmodels.ProfileMode
 			Latitude:  p.Latitude,
 		},
 		Region:          p.County,
+		Range:           p.Range,
 		Starters:        starters,
 		Mains:           mains,
 		Sides:           sides,

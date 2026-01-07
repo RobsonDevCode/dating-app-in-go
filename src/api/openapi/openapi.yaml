@@ -64,6 +64,77 @@ paths:
                             example:
                                 message: "Invalid request body"
                                 code: 400
+        get:
+            summary: Get all profiles by filters
+            tags:
+                - Profiles
+            parameters:
+                - name: id
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                      format: uuid
+                  description: Profile ID (required if range is provided)
+                - name: range
+                  in: query
+                  required: false
+                  schema:
+                      type: number
+                      format: float
+                      minimum: 0
+                      maximum: 250
+                  description: Range in miles (required if id is provided)
+                - name: name
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter by name
+                - name: gender
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter by gender
+                - name: sexuality
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                  description: Filter by sexuality
+                - name: page
+                  in: query
+                  required: false
+                  schema:
+                      type: integer
+                      default: 1
+                      minimum: 1
+                  description: Page number
+                - name: size
+                  in: query
+                  required: false
+                  schema:
+                      type: integer
+                      default: 100
+                      minimum: 1
+                  description: Number of items per page
+            responses:
+                '200':
+                    description: Profiles retrieved successfully
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PagedProfileResponse'
+                '400':
+                    description: Invalid request parameters
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                '500':
+                    description: Internal server error
+
     /profile/{id}:
         get:
             summary: Get a profile by ID
@@ -142,6 +213,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+
     /profile-picture/{id}/{name}:
         get:
             summary: Get Profile Image
@@ -159,30 +231,83 @@ paths:
                   required: true
                   schema:
                       type: string
-
             responses:
                 '200':
                     description: Image File
                     content:
                         image/*:
-                            schma: string
-                            type: binary
-
+                            schema:
+                                type: string
+                                format: binary
                 '400':
                     description: Bad Request
                     content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/Error'
-
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
                 '404':
-                description: Image not found
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/Error'
+                    description: Image not found
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+
 components:
     schemas:
+        PagedProfileResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ProfileResponse'
+                page:
+                    type: integer
+                size:
+                    type: integer
+                total:
+                    type: integer
+
+        ProfileResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+                gender:
+                    type: string
+                sexuality:
+                    type: string
+                age:
+                    type: integer
+                location:
+                    $ref: '#/components/schemas/Location'
+                region:
+                    type: string
+                imageUrls:
+                    type: array
+                    items:
+                        type: string
+                range:
+                    type: number
+                    format: float
+                starters:
+                    $ref: '#/components/schemas/Prompts'
+                mains:
+                    $ref: '#/components/schemas/Prompts'
+                sides:
+                    $ref: '#/components/schemas/Prompts'
+                guiltyPleasures:
+                    $ref: '#/components/schemas/Prompts'
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+
         CreateProfileRequest:
             type: object
             required:

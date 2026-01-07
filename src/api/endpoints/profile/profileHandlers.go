@@ -1,17 +1,21 @@
 package profileendpoints
 
 import (
-	configuration "github.com/RobsonDevCode/hinge-but-better/src/api/config"
-	"github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/connections"
-	"github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/connections/awsConnectionFactory"
+	getprofileservice "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/services/profile/getProfileService"
+	getprofilesservice "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/services/profile/getProfilesService"
+	profilewriter "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/profile"
+	profilereader "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/profile/reader"
+	zonereader "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/zones"
 	"net/http"
 )
 
 func AddProfileHandlers(mux *http.ServeMux,
-	s3Clinet *awsConnectionFactory.AwsClient,
-	profileConnectionFactory *connections.ConnectionFactory,
-	config *configuration.Config) {
+	profileReader *profilereader.ProfileReader,
+	profileWriter *profilewriter.ProfileWriter,
+	getProfileService *getprofileservice.GetProfileService,
+	getProfilesService *getprofilesservice.GetProfilesService,
+	zoneReader *zonereader.ZoneReader) {
 	groupName := "profile"
-	AddGetProfileEndpoints(mux, s3Clinet, profileConnectionFactory, groupName, &config.ApiBaseUrl)
-	AddCreatProfileEndpoints(mux, profileConnectionFactory, groupName)
+	AddGetProfileEndpoints(mux, getProfileService, getProfilesService, groupName)
+	AddCreatProfileEndpoints(mux, profileWriter, profileReader, zoneReader, groupName)
 }

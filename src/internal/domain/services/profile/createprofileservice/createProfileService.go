@@ -9,21 +9,21 @@ import (
     profilesmodels "github.com/RobsonDevCode/hinge-but-better/src/internal/domain/models/profiles"
     profilewriter "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/profile"
     profilereader "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/profile/reader"
-    regionreader "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/region"
+    "github.com/RobsonDevCode/hinge-but-better/src/internal/persistence/zones"
     "log/slog"
 )
 
 type CreateProfileService struct {
     profileWriter *profilewriter.ProfileWriter
     profileReader *profilereader.ProfileReader
-    regionReader  *regionreader.RegionReader
+    zonesReader   *zonesreader.ZoneReader
 }
 
-func NewCreateProfileService(pw *profilewriter.ProfileWriter, pr *profilereader.ProfileReader, rr *regionreader.RegionReader) *CreateProfileService {
+func NewCreateProfileService(pw *profilewriter.ProfileWriter, pr *profilereader.ProfileReader, zr *zonesreader.ZoneReader) *CreateProfileService {
     return &CreateProfileService{
         profileWriter: pw,
         profileReader: pr,
-        regionReader:  rr,
+        zonesReader:   zr,
     }
 }
 
@@ -36,7 +36,7 @@ func (c *CreateProfileService) Upsert(request *profilesmodels.ProfileModel, ctx 
 
     var profileRegion string
     if !exists || request.Region == "" {
-        r, err := c.regionReader.GetRegionContainingPoint(request.Location.Longitude, request.Location.Latitude, ctx)
+        r, err := c.zonesReader.GetRegionContainingPoint(request.Location.Longitude, request.Location.Latitude, ctx)
         if err != nil {
             return nil, fmt.Errorf("error getting region for user %s: %w", request.Id, err)
         }

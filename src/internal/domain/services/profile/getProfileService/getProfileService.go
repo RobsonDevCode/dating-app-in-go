@@ -24,7 +24,7 @@ type Result struct {
     Err  error
 }
 
-func NewGetProfileHanlder(pr *profilereader.ProfileReader,
+func NewGetProfileService(pr *profilereader.ProfileReader,
     ppr *profilepicturereader.ProfilePictureReader,
     baseApiUrl *string) *GetProfileService {
     return &GetProfileService{

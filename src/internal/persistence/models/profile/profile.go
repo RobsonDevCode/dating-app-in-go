@@ -15,6 +15,7 @@ type Profile struct {
     Longitude       float64         `db:"longitude"`
     Latitude        float64         `db:"latitude"`
     County          string          `db:"county"`
+    Range           float32         `db:"range"`
     Starters        json.RawMessage `db:"starters"`
     Mains           json.RawMessage `db:"mains"`
     Sides           json.RawMessage `db:"sides"`

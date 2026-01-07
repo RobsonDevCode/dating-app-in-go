@@ -16,6 +16,7 @@ type ProfileModel struct {
 	Location        locationmodel.LocationModel
 	Region          string
 	ImageUrls       []string
+	Range           float32
 	Starters        []promptsmodel.Prompt
 	Mains           []promptsmodel.Prompt
 	Sides           []promptsmodel.Prompt
